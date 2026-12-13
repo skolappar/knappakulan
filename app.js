@@ -120,13 +120,21 @@ function layout() {
   field.w = field.x1 - field.x0;
   field.h = field.y1 - field.y0;
 
-  const ballR = Math.max(9, Math.min(21, Math.min(W, H) * 0.026));
-  const maxPull = Math.min(W, H) * 0.27;
-  const peg = {
+  /* A tall screen (a phone, an iPad held upright): everything sized by the width alone made a
+     ring of 33 px and marbles of 8 px in the bottom corner of an empty field. There the band
+     pulls further, the ring and the marbles are larger and the course runs up the diagonal. */
+  const ballR = land ? Math.max(9, Math.min(21, Math.min(W, H) * 0.026)) : Math.max(9, Math.min(21, W * 0.034));
+  const maxPull = land ? Math.min(W, H) * 0.27 : Math.min(W * 0.48, H * 0.25);
+  /* the band is pulled away from the course: straight back in landscape, down to the left
+     on a tall screen, so the peg leaves that much room to the screen's edges */
+  const peg = land ? {
     x: maxPull + ballR * 1.7 + 10,
     y: Math.min(field.y1 - ballR * 2.0, H - maxPull - ballR * 1.7 - 8)
+  } : {
+    x: maxPull * 0.66 + ballR * 1.7 + 8,
+    y: Math.min(field.y1 - ballR * 2.0, H - maxPull * 0.86 - ballR * 1.7 - 8)
   };
-  const ringR = Math.max(28, Math.min(76, Math.min(W, H) * 0.085));
+  const ringR = Math.max(28, Math.min(76, land ? Math.min(W, H) * 0.085 : W * 0.105));
 
   LAY = {
     land: land, topPad: topPad, botPad: botPad, pad: pad, field: field,
@@ -160,7 +168,11 @@ function layout() {
 
 function placeraOm() {                  // ringen, kulorna och skjutkulan följer layouten
   const f = LAY.field, cfg = G.cfg;
-  const a = (cfg.grad || 0) * Math.PI / 180;
+  let a = (cfg.grad || 0) * Math.PI / 180;
+  if (!LAY.land) {                      // tall screen: the same spread around the diagonal up to the far corner
+    const diag = Math.atan2(f.y0 + LAY.ringR - LAY.peg.y, f.x1 - LAY.ringR - LAY.peg.x);
+    a = diag + a + 16 * Math.PI / 180;
+  }
   const d = (cfg.frac || 0.5) * LAY.reach;
   const r0 = LAY.ringR * (cfg.rr || 1);
   const cx = LAY.peg.x + Math.cos(a) * d;
@@ -796,17 +808,24 @@ function drawHud() {
   if (G.msg && G.msgT > 0) {
     const starsLeft = st.x - r - (RUNDOR - 1) * gap - r - 6;
     const left = sp.x + sp.r + 10, room = starsLeft - left;
-    let size = Math.max(12, Math.min(Math.min(W, H) * 0.036, 24));
+    const size0 = Math.max(12, Math.min(Math.min(W, H) * 0.036, 24));
+    let size = size0;
     while (size > 11 && measure(G.msg, size) + size * 1.3 > room) size -= 1;
-    const w = measure(G.msg, size) + size * 1.3;
-    if (room > 74) {
+    let w = measure(G.msg, size) + size * 1.3;
+    if (room <= 74 || w > room) {
+      size = Math.max(size0, 14);
+      while (size > 11 && measure(G.msg, size) + size * 1.3 > W - 32) size -= 1;
+      w = measure(G.msg, size) + size * 1.3;
+    }
+    if (room > 74 && w <= room) {
       const x = left + room / 2;
       ctx.fillStyle = 'rgba(255,248,236,0.93)';
       rr(x - w / 2, st.y - size * 0.95, w, size * 1.9, size);
       ctx.fill();
       text(G.msg, x, st.y, size, COL.ink, 700);
     } else {
-      const y2 = LAY.topPad * 0.45 + size * 2.6;
+      /* too long for the row between the speaker and the stars: just inside the field's top */
+      const y2 = LAY.field.y0 + size * 1.7;
       ctx.fillStyle = 'rgba(255,248,236,0.93)';
       rr(W / 2 - w / 2, y2 - size * 0.95, w, size * 1.9, size);
       ctx.fill();
