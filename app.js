@@ -131,10 +131,10 @@ function layout() {
   LAY = {
     land: land, topPad: topPad, botPad: botPad, pad: pad, field: field,
     ballR: ballR, peg: peg, maxPull: maxPull, reach: maxPull * RACK, ringR: ringR,
-    kWidth: Math.max(58, Math.min(W, H) * 0.145)
+    kWidth: Math.max(84, Math.min(W, H) * 0.145)   // Skolappar's guide: a clear size for the youngest
   };
   LAY.kx = W - LAY.kWidth * 0.62 - 6;
-  LAY.ky = H - botPad - 2;
+  LAY.ky = H - Math.max(46, botPad + 2);   // above the voice credit and the links
   LAY.speaker = { r: Math.max(23, Math.min(W, H) * 0.043), x: 0, y: topPad * 0.45 };
   LAY.speaker.x = 88 + LAY.speaker.r + 6;
   LAY.stars = { x: W - 16, y: topPad * 0.45, r: Math.max(8, Math.min(14, Math.min(W, H) * 0.019)) };
@@ -151,6 +151,8 @@ function layout() {
   LAY.iKy = topPad + field.h * 0.62;
   LAY.iPeg = { x: LAY.icx - LAY.iR * 1.35, y: LAY.icy + LAY.iR * 0.78 };
   LAY.titleY = Math.min(H * 0.80, LAY.iKy + LAY.kWidth * 0.28);
+  /* on a phone Kotten waits beside the start button, clear of the little sling */
+  if (!land) { LAY.iKx = LAY.btn.x - LAY.btn.r - 62; LAY.iKy = LAY.btn.y + LAY.btn.r * 0.9; }
 
   placeraOm();
   if (G.fas === 'klar' && !G.drag && !G.hem) kulaTillHem();
@@ -944,7 +946,7 @@ function drawIntro() {
   ctx.restore();
   drawPrickLinje(k.x, k.y, LAY.icx - R * 0.7, LAY.icy + R * 0.4, 'rgba(255,248,236,0.72)', 3.2);
   drawKula(k.x, k.y, k.r, '#3f74c4', true, true);
-  drawKotten(LAY.iKx, LAY.iKy, LAY.kWidth * 0.92, true);
+  drawKotten(LAY.iKx, LAY.iKy, Math.min(140, Math.max(104, LAY.kWidth * 0.92)), true);
 
   const fs = Math.max(19, Math.min(W, H) * 0.050);
   ctx.save();

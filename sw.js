@@ -1,5 +1,5 @@
 /* Knäppa kulan — offline efter första besöket. */
-const CACHE = 'kotten-knappakulan-v7';
+const CACHE = 'kotten-knappakulan-v8';
 const ASSETS = [
   "index.html", "app.js", "kotten.js", "kotten/hej-utan.svg", "sma-ljud.js", "larare.html",
   "manifest.webmanifest", "icon-180.png",
